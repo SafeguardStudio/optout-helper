@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#4f46e5">
+  <title>OptOut Helper: remove yourself from people-search sites</title>
+  <meta name="description" content="A free, private checklist for removing your name, address and phone number from people-search and data broker sites. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#checklist">Skip to checklist</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>OptOut Helper</span>
+      </div>
+      <span class="pill" title="Nothing you type is sent anywhere">
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M10 1.5l7 2.6v5.3c0 4.2-2.8 7.4-7 9.1-4.2-1.7-7-4.9-7-9.1V4.1l7-2.6zm-1.1 11.2l4.6-4.6-1.2-1.2-3.4 3.4-1.6-1.6-1.2 1.2 2.8 2.8z"/></svg>
+        100% in your browser
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>Take your name off people-search sites.</h1>
+      <p class="lead">Enter your name and state to get a checklist of the biggest people-search and data broker sites, with the official opt-out link, step-by-step instructions, and a ready-to-send removal letter for each state we can cite.</p>
+      <ul class="hero-points">
+        <li>Free, no account, no tracking</li>
+        <li>Opt-out links checked <span id="checked-on"></span></li>
+        <li>Letters cite state law only where we verified it</li>
+      </ul>
+    </section>
+
+    <section class="wrap card intake" id="intake" aria-labelledby="intake-h">
+      <h2 id="intake-h"><span class="num">1</span> Who are you looking for?</h2>
+      <form id="profile-form" autocomplete="off" novalidate>
+        <div class="grid">
+          <label>First name <span class="req">*</span>
+            <input id="first" name="first" type="text" required autocomplete="off" placeholder="Jane">
+          </label>
+          <label>Last name <span class="req">*</span>
+            <input id="last" name="last" type="text" required autocomplete="off" placeholder="Doe">
+          </label>
+          <label>City <span class="opt">optional</span>
+            <input id="city" name="city" type="text" autocomplete="off" placeholder="Las Vegas">
+          </label>
+          <label>State <span class="req">*</span>
+            <select id="state" name="state" required></select>
+          </label>
+        </div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="row">
+          <button class="btn primary" type="submit">Build my checklist</button>
+          <p class="hint">Used only to build search links and fill in your letter. Saved in this browser (localStorage) so your progress survives a refresh. <button type="button" class="linkbtn" id="clear-all">Clear saved data</button></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="wrap" id="checklist" aria-labelledby="check-h" hidden>
+      <div class="section-head">
+        <h2 id="check-h"><span class="num">2</span> Your opt-out checklist</h2>
+        <p class="sub">Open each site's search link to see if you're listed, then use its opt-out page. Tick the box when you've submitted (and confirmed by email, if the site asks).</p>
+      </div>
+
+      <div class="progress card" id="progress-card">
+        <div class="progress-top">
+          <strong id="progress-text">0 of 0 done</strong>
+          <div class="filters" role="group" aria-label="Filter sites">
+            <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="todo" aria-pressed="false">To do</button>
+            <button type="button" class="chip" data-filter="done" aria-pressed="false">Done</button>
+          </div>
+        </div>
+        <div class="bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Opt-out progress"><span id="progress-fill"></span></div>
+        <div class="progress-actions">
+          <button type="button" class="linkbtn" id="expand-all">Expand all details</button>
+          <button type="button" class="linkbtn" id="reset-progress">Reset progress</button>
+        </div>
+      </div>
+
+      <ol class="sites" id="sites"></ol>
+
+      <div class="card unavailable" id="unavailable" hidden>
+        <h3>Currently unreachable</h3>
+        <ul id="unavailable-list"></ul>
+      </div>
+    </section>
+
+    <section class="wrap card" id="letter-section" aria-labelledby="letter-h" hidden>
+      <div class="section-head">
+        <h2 id="letter-h"><span class="num">3</span> Removal request letter</h2>
+        <p class="sub">Use this when a form fails, a request is denied, or a listing comes back. Paste your listing URLs (one per line) and copy or email the letter.</p>
+      </div>
+      <div class="letter-grid">
+        <div class="letter-controls">
+          <label>Send to
+            <select id="letter-site"></select>
+          </label>
+          <label>Company name (for the greeting)
+            <input id="letter-company" type="text" placeholder="Spokeo" autocomplete="off">
+          </label>
+          <label>Recipient email <span class="opt">for the mailto: button</span>
+            <input id="letter-to" type="email" placeholder="privacy@example.com" autocomplete="off">
+          </label>
+          <label>Listing URLs <span class="opt">one per line</span>
+            <textarea id="letter-urls" rows="5" placeholder="https://www.example.com/your-listing"></textarea>
+          </label>
+          <label>Reply email <span class="opt">optional, goes in the signature</span>
+            <input id="letter-reply" type="email" placeholder="you+optouts@example.com" autocomplete="off">
+          </label>
+          <div class="law-box" id="law-box" aria-live="polite"></div>
+        </div>
+        <div class="letter-out">
+          <label for="letter-text">Your letter (editable)</label>
+          <textarea id="letter-text" rows="24" spellcheck="true"></textarea>
+          <div class="row wrap-row">
+            <button type="button" class="btn primary" id="copy-letter">Copy letter</button>
+            <a class="btn" id="mailto-btn" href="mailto:">Open in email app</a>
+            <button type="button" class="btn" id="regen" hidden>Regenerate from fields</button>
+            <span class="status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+          <p class="hint">Most sites want you to use their form first. Email only works where a site accepts it, and we only pre-fill addresses we could source. Long letters may be cut off by some email apps; use Copy if so.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="tips" aria-labelledby="tips-h">
+      <div class="section-head">
+        <h2 id="tips-h"><span class="num" aria-hidden="true">+</span> Do these too</h2>
+      </div>
+      <div class="tips-grid">
+        <article class="card tip">
+          <h3>Join the Do Not Call Registry</h3>
+          <p>Removing yourself from people-search sites doesn't stop robocalls or telemarketers. Register your phone number for free at the official FTC registry.</p>
+          <a class="btn small" href="https://www.donotcall.gov/register.html" target="_blank" rel="noopener noreferrer">donotcall.gov ↗</a>
+        </article>
+        <article class="card tip">
+          <h3>Use a separate email for confirmations</h3>
+          <p>Every site emails you a confirmation link. Use an email alias or a dedicated inbox just for opt-outs, so you can find each message and your main inbox doesn't end up on more lists.</p>
+        </article>
+        <article class="card tip">
+          <h3>Set a recheck reminder</h3>
+          <p>Listings often come back as new public records arrive. Several sites say so themselves. Recheck every 60 to 90 days.</p>
+          <div class="row">
+            <select id="remind-days" aria-label="Recheck interval">
+              <option value="30">Every 30 days</option>
+              <option value="60" selected>Every 60 days</option>
+              <option value="90">Every 90 days</option>
+            </select>
+            <button type="button" class="btn small" id="download-ics">Add to calendar (.ics)</button>
+          </div>
+          <p class="hint">The calendar file is generated in your browser and doesn't contain your name.</p>
+        </article>
+        <article class="card tip">
+          <h3>California? Use DROP</h3>
+          <p>California residents can send one deletion request to every registered data broker through the state's Delete Request and Opt-out Platform (DROP). It requires identity verification, and registered brokers must process requests at least every 45 days starting Aug 1, 2026.</p>
+          <a class="btn small" href="https://consumer.drop.privacy.ca.gov/" target="_blank" rel="noopener noreferrer">DROP ↗</a>
+        </article>
+        <article class="card tip">
+          <h3>Clean up Google results</h3>
+          <p>After a listing is gone, old copies can linger in search. Use Google's "Results about you" to request removal of results showing your address or phone, and "Refresh outdated content" for pages that no longer exist.</p>
+          <div class="row">
+            <a class="btn small" href="https://support.google.com/websearch/answer/12719076" target="_blank" rel="noopener noreferrer">Results about you ↗</a>
+            <a class="btn small" href="https://search.google.com/search-console/remove-outdated-content" target="_blank" rel="noopener noreferrer">Refresh content ↗</a>
+          </div>
+        </article>
+        <article class="card tip">
+          <h3>Keep records</h3>
+          <p>Screenshot each confirmation page and keep the emails. If a site ignores you, a dated paper trail makes a complaint to your state attorney general or the FTC much stronger.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap card privacy" id="privacy" aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy promise</h2>
+      <ul class="privacy-list">
+        <li><strong>No backend.</strong> This is a static page. There is no server that receives anything you type.</li>
+        <li><strong>No tracking.</strong> No analytics, cookies, ads, fonts or scripts from other sites. The page's Content Security Policy blocks network requests from the page itself.</li>
+        <li><strong>Data stays on your device.</strong> Your name, state, checkboxes and letter text live in this browser's localStorage. "Clear saved data" wipes them.</li>
+        <li><strong>Links you click leave the page.</strong> Search and opt-out links open the broker's own site (or Google, for the "via Google" links). Those sites will see what you type there, not what you typed here.</li>
+      </ul>
+      <p class="hint">Not legal advice. Laws change and brokers often say public-record data isn't covered by privacy laws, though many honor opt-outs anyway. Check each site's current page before you submit.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Made by Chris Deeds (<a href="https://github.com/SafeguardStudio" target="_blank" rel="noopener noreferrer">SafeguardStudio</a>) · Built with <strong>Grok</strong> · MIT licensed</p>
+      <p class="small">Links last checked <span id="checked-on-2"></span>. Sites change often; if something's broken, the site's own opt-out page is the source of truth.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
